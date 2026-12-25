@@ -1,0 +1,95 @@
+{
+  "schema": "build_book.due_outs.v1",
+  "robot_id": "robot-template",
+  "stage": "S1",
+  "manual_path": "docs/PLUG_IN_MANUAL.md",
+  "runbook_path": "docs/RUNBOOK.md",
+  "wireviz_path": "hardware/wireviz/harness.yml",
+  "overlay_path": "docs/build_book/calibrated_overlay.json",
+  "due_outs": [
+    {
+      "code": "S1-T0-R1",
+      "step": "S1",
+      "kind": "SIM",
+      "question": "Assembled robot dry weight (cells out)",
+      "tool": "Gram scale (+/-1 g)",
+      "unit": "g",
+      "count": 1,
+      "limit": {
+        "min": 100.0,
+        "max": 20000.0
+      },
+      "target": {
+        "file": "docs/build_book/calibrated_overlay.json",
+        "field": "fields.chassis.total_mass_kg",
+        "unit": "kg",
+        "definition": "Assembled robot dry mass (total_mass_g / 1000.0)"
+      },
+      "cam_check": true
+    },
+    {
+      "code": "S1-T0-R3",
+      "step": "S1",
+      "kind": "GATE",
+      "question": "Dead power rail to GND resistance (circuit DEAD, meter proved 0 ohm / OL)",
+      "tool": "Multimeter Ohms",
+      "unit": "ohm",
+      "count": 1,
+      "limit": {
+        "min": 1000.0,
+        "max": 100000000.0,
+        "allow_ol": true
+      },
+      "target": null,
+      "cam_check": false
+    },
+    {
+      "code": "S1-T0-R2",
+      "step": "S1",
+      "kind": "GATE",
+      "question": "Bare bench-supply voltage & polarity check (leads UNCLIPPED before power-on)",
+      "tool": "Multimeter DC V",
+      "unit": "V",
+      "count": 1,
+      "limit": {
+        "min": 4.9,
+        "max": 5.1
+      },
+      "target": null,
+      "cam_check": false
+    },
+    {
+      "code": "S1-T1-R1",
+      "step": "S1",
+      "kind": "GATE",
+      "question": "Main logic rail DC voltage (current-limited supply ON)",
+      "tool": "Multimeter DC V",
+      "unit": "V",
+      "count": 1,
+      "limit": {
+        "min": 4.8,
+        "max": 5.2
+      },
+      "target": null,
+      "cam_check": false
+    }
+  ],
+  "power_gates": [
+    {
+      "gate": "stage1_power",
+      "before": "First bench-supply power-on",
+      "adds": ["S1-T0-R1", "S1-T0-R3", "S1-T0-R2"]
+    },
+    {
+      "gate": "stage1_next",
+      "before": "Next assembly stage",
+      "adds": ["S1-T1-R1"]
+    }
+  ],
+  "sample_values": {
+    "S1-T0-R1": [950.0],
+    "S1-T0-R3": ["OL"],
+    "S1-T0-R2": [5.0],
+    "S1-T1-R1": [5.01]
+  }
+}

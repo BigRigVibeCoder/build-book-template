@@ -1,0 +1,17 @@
+{
+  "schema": "build_book.sim_overlay.v1",
+  "robot_id": "robot-template",
+  "stage": "S1",
+  "provenance": "PRIORS_ONLY_PRE_BENCH",
+  "note": "Measured bench values land here — never overwrite hash-locked simulator params directly.",
+  "fields": {
+    "chassis": {
+      "total_mass_kg": {
+        "value": 1.0,
+        "unit": "kg",
+        "status": "starting_guess",
+        "definition": "Assembled robot dry mass (total_mass_g / 1000.0)"
+      }
+    }
+  }
+}

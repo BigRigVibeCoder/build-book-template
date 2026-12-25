@@ -1,0 +1,18 @@
+# Starter WireViz harness placeholder (<ROBOT_NAME>)
+connectors:
+  X_PSU:
+    type: Bench Supply
+    pinlabels: [V+, GND]
+  X_MAIN:
+    type: Main Board
+    pinlabels: [BAT+, GND, 5V]
+cables:
+  W_PWR:
+    gauge: 18 AWG
+    length: 0.3
+    colors: [RD, BK]
+connections:
+  -
+    - X_PSU: [1-2]
+    - W_PWR: [1-2]
+    - X_MAIN: [1-2]

@@ -1,0 +1,38 @@
+name: Build Book Template CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: genesis-docker
+    timeout-minutes: 10
+    steps:
+      - name: Safe checkout (token in env only, never CLI args)
+        shell: bash
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: http.extraHeader
+          GIT_CONFIG_VALUE_0: "Authorization: token ${{ secrets.GITHUB_TOKEN }}"
+          SHA: ${{ github.sha }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}.git
+        run: |
+          set -euo pipefail
+          rm -rf src
+          git clone --quiet --no-checkout "$REPO_URL" src
+          git -C src fetch --quiet --no-tags origin '+refs/heads/main:refs/remotes/origin/main' "$SHA"
+          git -C src -c advice.detachedHead=false checkout --quiet --force --detach "$SHA"
+
+      - name: Run checker, tests, and secret scan
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd src
+          python3 hardware/check_build_book.py --self-test
+          python3 hardware/check_build_book.py
+          python3 tools/check_secrets.py
+          pytest --noconftest -o addopts="" -v tests/test_build_book_template.py

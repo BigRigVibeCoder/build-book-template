@@ -1,0 +1,9 @@
+{
+  "schema": "build_book.as_built.v1",
+  "robot_id": "robot-template",
+  "stage": "S1",
+  "unit_id": "UNIT-001",
+  "pretend": false,
+  "notes": "Append-only real bench log (git eDHR). Corrections add a new entry; never edit or delete prior entries.",
+  "entries": []
+}

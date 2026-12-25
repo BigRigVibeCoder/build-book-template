@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Robot Build Book Template — Paint-by-Numbers Starter</title>
+<style>
+  :root { --bg:#0e131b; --panel:#161e2b; --border:#2a364a; --text:#eaf0f8; --muted:#9aa9be; --accent:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --danger:#ef4444; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; width:100%; height:100%; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; overflow:hidden; }
+  #banner { position:fixed; top:0; left:0; right:0; height:30px; background:#7f1d1d; color:#fee2e2; border-bottom:2px solid var(--danger); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; }
+  #main { position:fixed; top:30px; left:0; right:390px; bottom:66px; overflow-y:auto; padding:12px 16px; }
+  #svg-view { width:100%; max-width:920px; border-radius:10px; border:1px solid var(--border); background:#0b1018; display:block; }
+  #sidebar { position:fixed; top:30px; right:0; bottom:66px; width:390px; background:var(--panel); border-left:1px solid var(--border); padding:12px 14px; overflow-y:auto; }
+  #footer { position:fixed; left:0; right:0; bottom:0; height:66px; background:#121926; border-top:1px solid var(--border); padding:8px 14px; display:flex; align-items:center; justify-content:space-between; }
+  .btn { background:#1e293b; color:#e2e8f0; border:1px solid #334155; border-radius:7px; padding:7px 12px; font-size:11.5px; font-weight:700; cursor:pointer; }
+  .btn.primary { background:#0284c7; border-color:var(--accent); color:#fff; }
+  .prog-row { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px; }
+  .pill { font-size:10px; font-weight:800; padding:3px 8px; border-radius:999px; background:#1e293b; border:1px solid #334155; color:#bae6fd; }
+  .state-row { display:grid; grid-template-columns:1fr 1fr; gap:5px; margin:8px 0; }
+  .state { border-radius:6px; padding:5px 7px; font-size:9.8px; font-weight:800; text-align:center; border:1.5px solid var(--border); }
+  .state.dead { background:#0d2e1b; border-color:var(--ok); color:#bbf7d0; }
+  .state.live { background:#451a03; border-color:var(--warn); color:#fde68a; }
+  .warn { border:1.5px solid var(--danger); background:rgba(69,10,10,0.55); border-radius:7px; padding:6px 9px; margin-bottom:8px; font-size:11px; font-weight:700; color:#fee2e2; }
+  .action { border:1.5px solid var(--accent); background:#0b2239; border-radius:8px; padding:10px 11px; margin-bottom:8px; font-size:13.2px; font-weight:800; line-height:1.38; }
+  .box { background:#101621; border:1px solid var(--border); border-radius:8px; padding:8px 10px; margin-bottom:8px; font-size:11px; }
+  .gate { border:1px solid #a855f7; background:#1e1333; border-radius:7px; padding:6px 9px; margin-bottom:8px; font-size:10px; color:#e9d5ff; }
+  .gate code { display:block; margin-top:3px; background:#0b0714; padding:4px 6px; border-radius:4px; font-size:9.6px; }
+  .dots { display:flex; gap:4px; flex-wrap:wrap; margin-bottom:8px; }
+  .dot { padding:3px 7px; border-radius:4px; border:1px solid #334155; background:#172030; color:#94a3b8; font-size:10px; font-weight:800; cursor:pointer; }
+  .dot.active { border-color:var(--accent); background:#0c4a6e; color:#fff; }
+  .dot.done { border-color:var(--ok); background:#0d2e1b; color:#bbf7d0; }
+  .dot.fail { border-color:var(--danger); background:#3a1214; color:#fecaca; }
+  .note-row { display:flex; gap:5px; margin-top:5px; }
+  .note-row input { flex:1; background:#0b1018; border:1px solid #334155; color:#eaf0f8; border-radius:5px; padding:5px 7px; font-size:11px; }
+  details { margin-top:6px; font-size:10.5px; color:#cbd5e1; }
+  summary { cursor:pointer; font-weight:700; color:#fde68a; }
+</style>
+</head>
+<body>
+<div id="banner">REV 0 — TEMPLATE STARTER · NO BOOK PAGE UNLOCKS POWER · RUN check_build_book.py --ready-for &lt;gate&gt; · ZERO SQLITE</div>
+<main id="main">
+  <h3 style="margin:0 0 8px;color:#7dd3fc;">2D System Overview (Replace With Your Robot's WireViz Block Diagram)</h3>
+  <svg id="svg-view" viewBox="0 0 820 340">
+    <rect x="40" y="90" width="200" height="140" rx="10" fill="#141d2c" stroke="#f59e0b" stroke-width="2"/>
+    <text x="140" y="130" fill="#fde68a" font-size="14" font-weight="800" text-anchor="middle">Current-Limited PSU</text>
+    <text x="140" y="160" fill="#cbd5e1" font-size="11" text-anchor="middle">Replace w/ V / A limit</text>
+    <line x1="240" y1="160" x2="360" y2="160" stroke="#ef4444" stroke-width="4"/>
+    <text x="300" y="148" fill="#fca5a5" font-size="11" font-weight="700" text-anchor="middle">V+ / GND</text>
+    <rect x="360" y="70" width="220" height="180" rx="10" fill="#141d2c" stroke="#38bdf8" stroke-width="2"/>
+    <text x="470" y="120" fill="#bae6fd" font-size="14" font-weight="800" text-anchor="middle">Main Controller</text>
+    <text x="470" y="152" fill="#cbd5e1" font-size="11" text-anchor="middle">TP1: GND (DEAD Ω)</text>
+    <text x="470" y="176" fill="#cbd5e1" font-size="11" text-anchor="middle">TP2: Logic Rail (LIVE V)</text>
+    <rect x="620" y="110" width="160" height="100" rx="10" fill="#141d2c" stroke="#22c55e" stroke-width="2"/>
+    <text x="700" y="165" fill="#bbf7d0" font-size="13" font-weight="800" text-anchor="middle">Actuators / Sensors</text>
+    <line x1="580" y1="160" x2="620" y2="160" stroke="#22c55e" stroke-width="3" stroke-dasharray="6,4"/>
+  </svg>
+  <details open class="box" style="margin-top:12px;">
+    <summary>14-Rule Frontline AI Supervision Runbook (Template Default)</summary>
+    <ol style="margin:6px 0 2px;padding-left:18px;line-height:1.45;">
+      <li>The script gives permission, not the AI (<code>--ready-for &lt;gate&gt;</code>).</li>
+      <li>The human flips every switch.</li>
+      <li>One action per screen; state honest circuit state first.</li>
+      <li>Follow runbook order only.</li>
+      <li>Ask blind: record reading with units before opening PASS/STOP.</li>
+      <li>Prove the meter (<code>0 Ω</code> / <code>OL</code>) before dead-circuit checks.</li>
+      <li>Log before judging, honest failures included.</li>
+      <li>A photo never replaces a meter.</li>
+      <li>Never mix battery and bench supply; never plug in live.</li>
+      <li>Use written, justified current limits; CC trip = STOP.</li>
+      <li>Triple backup (A, B, off-host) with matching SHA-256 before flashing.</li>
+      <li>On STOP: power off / battery out first, then USB.</li>
+      <li>Never broadcast torque-on or overwrite actuator IDs blindly.</li>
+      <li>Tired rule: stop at any DEAD block end; re-prove dead next session.</li>
+    </ol>
+  </details>
+</main>
+<aside id="sidebar">
+  <div class="prog-row">
+    <span class="pill" id="prog-count">Logged: 0 / 4</span>
+    <button class="btn" style="padding:4px 8px;font-size:10px;" id="btn-resume">Resume From DEAD</button>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div id="step-body"></div>
+  <div class="box">
+    <div style="font-size:9.8px;font-weight:800;text-transform:uppercase;color:var(--muted);">Bench Note (Copy to AI — Zero SQLite)</div>
+    <div class="note-row">
+      <input id="note-in" type="text" placeholder="e.g. rail label verified" />
+      <button class="btn primary" style="padding:5px 9px;font-size:10px;" id="btn-note">Copy</button>
+    </div>
+    <div id="note-msg" style="font-size:9.8px;color:#86efac;margin-top:4px;"></div>
+    <div id="notes-list"></div>
+  </div>
+</aside>
+<footer id="footer">
+  <div><button class="btn" id="btn-prev">◀ Prev</button> <button class="btn primary" id="btn-next">Next Step ▶</button></div>
+  <div id="readout" style="font-family:monospace;font-size:12px;color:#7dd3fc;font-weight:800;">S1.1 (1/5)</div>
+</footer>
+<script id="build-book-meta" type="application/json">
+{
+  "schema": "build_book.meta.v1",
+  "robot_id": "robot-template",
+  "stage": "S1",
+  "manual_path": "docs/PLUG_IN_MANUAL.md",
+  "manual_sha256": "ddcea6c99f17183efc7d58b45b5589d22ca6a855a3fcf8d8e7f06f638dd80c64",
+  "runbook_path": "docs/RUNBOOK.md",
+  "runbook_sha256": "a108e5079e17960051592ba97e1859b00e678e89b35140e372eb0c114d3a9698",
+  "wireviz_path": "hardware/wireviz/harness.yml",
+  "wireviz_sha256": "8b4424dbb0ba4c79818664f7d085b4f69d233926920f77a8eaa20edb1ce060d5",
+  "overlay_path": "docs/build_book/calibrated_overlay.json"
+}
+</script>
+<script id="build-book-due-outs" type="application/json">
+[
+  {
+    "code": "S1-T0-R1",
+    "step": "S1",
+    "kind": "SIM",
+    "question": "Assembled robot dry weight (cells out)",
+    "tool": "Gram scale (+/-1 g)",
+    "unit": "g",
+    "count": 1,
+    "limit": {
+      "min": 100.0,
+      "max": 20000.0
+    },
+    "target": {
+      "file": "docs/build_book/calibrated_overlay.json",
+      "field": "fields.chassis.total_mass_kg",
+      "unit": "kg",
+      "definition": "Assembled robot dry mass (total_mass_g / 1000.0)"
+    },
+    "cam_check": true
+  },
+  {
+    "code": "S1-T0-R3",
+    "step": "S1",
+    "kind": "GATE",
+    "question": "Dead power rail to GND resistance (circuit DEAD, meter proved 0 ohm / OL)",
+    "tool": "Multimeter Ohms",
+    "unit": "ohm",
+    "count": 1,
+    "limit": {
+      "min": 1000.0,
+      "max": 100000000.0,
+      "allow_ol": true
+    },
+    "target": null,
+    "cam_check": false
+  },
+  {
+    "code": "S1-T0-R2",
+    "step": "S1",
+    "kind": "GATE",
+    "question": "Bare bench-supply voltage & polarity check (leads UNCLIPPED before power-on)",
+    "tool": "Multimeter DC V",
+    "unit": "V",
+    "count": 1,
+    "limit": {
+      "min": 4.9,
+      "max": 5.1
+    },
+    "target": null,
+    "cam_check": false
+  },
+  {
+    "code": "S1-T1-R1",
+    "step": "S1",
+    "kind": "GATE",
+    "question": "Main logic rail DC voltage (current-limited supply ON)",
+    "tool": "Multimeter DC V",
+    "unit": "V",
+    "count": 1,
+    "limit": {
+      "min": 4.8,
+      "max": 5.2
+    },
+    "target": null,
+    "cam_check": false
+  }
+]
+</script>
+<script>
+(() => {
+  "use strict";
+  const DUE = JSON.parse(document.getElementById("build-book-due-outs").textContent);
+  const STEPS = [
+    { id:"S1.1", title:"Weigh Robot (Cells Out)", mustBe:"DEAD", after:"DEAD", warnings:["Verify battery is removed before placing on scale."], action:"Weigh the unpowered robot on a ±1 g scale and tell the AI the number.", codes:["S1-T0-R1"] },
+    { id:"S1.2", title:"Dead Short-Circuit Sweep", mustBe:"DEAD", after:"DEAD", warnings:["Prove meter first (0 Ω touched, OL apart). Never probe Ω on a live rail!"], action:"Measure power rail to GND resistance while DEAD and tell the AI the exact reading.", codes:["S1-T0-R3"] },
+    { id:"S1.3", title:"Bare Supply Polarity Check", mustBe:"DEAD", after:"DEAD", warnings:["Leads MUST stay unclipped while dialing knobs!"], action:"Set voltage & current limit unclipped, meter bare lead polarity (+ red, − black), then turn supply OFF.", codes:["S1-T0-R2"] },
+    { id:"S1.4", title:"Run Gate & Power Bench Supply", mustBe:"DEAD", after:"LIVE", gate:"stage1_power", warnings:["Gate requires weight + dead short check + bare polarity!"], action:"Run the gate command below. On exit 0, with supply OFF: clip the supply, clip the meter to TP2, then power ON.", codes:[] },
+    { id:"S1.5", title:"Measure Main Logic Rail, Then GO DEAD", mustBe:"LIVE", after:"DEAD", warnings:["Meter is already clipped. Do not touch the clips while LIVE."], action:"Read DC volts on TP2 hands-free, tell the AI the number, then GO DEAD.", codes:["S1-T1-R1"] }
+  ];
+  let i = 0, logged = {}, notes = {};
+  const SPEC = Object.fromEntries(DUE.map(r => [r.code, r]));
+  // Color only; the script decides. No values, wrong count, or out of limit is never green.
+  const bad = e => {
+    const r = SPEC[e.code], v = e.values, L = r && r.limit || {};
+    if (!r || !Array.isArray(v) || v.length !== r.count || String(e.status || "").trim().toUpperCase() === "FAIL") return true;
+    return v.some(x => !(L.allow_ol && x === "OL") && (typeof x !== "number" || x < L.min || x > L.max));
+  };
+  const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const need = s => s.codes.some(c => logged[c] !== "PASS");
+  const stOf = s => !s.codes.length ? "" : (s.codes.some(c => logged[c]==="FAIL") ? "fail" : (s.codes.every(c => logged[c]==="PASS") ? "done" : ""));
+  function render() {
+    const s = STEPS[i];
+    document.getElementById("prog-count").textContent = `Logged: ${Object.values(logged).filter(v=>v==="PASS").length} / ${DUE.length}`;
+    document.getElementById("readout").textContent = `${s.id} (${i+1}/${STEPS.length})`;
+    document.getElementById("dots").innerHTML = STEPS.map((x,k)=>`<button class="dot ${stOf(x)} ${k===i?'active':''}" data-k="${k}">${esc(x.id)}</button>`).join("");
+    document.querySelectorAll(".dot").forEach(b=>b.onclick=()=>{ i=parseInt(b.dataset.k,10); render(); });
+    const gate = s.gate ? `<div class="gate"><strong>Run gate FIRST (script decides):</strong><code>python3 hardware/check_build_book.py --ready-for ${esc(s.gate)}</code></div>` : "";
+    const dueRows = DUE.filter(r => s.codes.includes(r.code)).map(r => `<div><strong>${esc(r.code)}</strong> — ${esc(r.question)} (${esc(r.unit)})<details><summary>Say your number first, then open PASS/STOP</summary>PASS: ${r.limit.min}–${r.limit.max} ${esc(r.unit)}${r.limit.allow_ol ? " or OL" : ""}</details></div>`).join("") || "No numeric reading on this step.";
+    document.getElementById("step-body").innerHTML = `
+      <h2 style="margin:4px 0;">${esc(s.id)} — ${esc(s.title)}</h2>
+      <div class="state-row">
+        <div class="state ${s.mustBe==='DEAD'?'dead':'live'}">Must be: ${esc(s.mustBe)}</div>
+        <div class="state ${s.after==='DEAD'?'dead':'live'}">After: ${esc(s.after)}</div>
+      </div>
+      <div class="warn">${s.warnings.map(w=>`⚠ ${esc(w)}`).join("<br/>")}</div>
+      <div class="action">${esc(s.action)}</div>${gate}
+      <div class="box"><strong>Due-Outs This Step</strong><br/>${dueRows}</div>`;
+    document.getElementById("notes-list").innerHTML = s.codes.flatMap(c=>(notes[c]||[]).map(n=>`<div style="font-size:10px;color:#fde68a;margin-top:4px;"><strong>${esc(c)}:</strong> ${esc(n)}</div>`)).join("");
+  }
+  document.getElementById("btn-prev").onclick = () => { if (i>0) { i--; render(); } };
+  document.getElementById("btn-next").onclick = () => { if (i<STEPS.length-1) { i++; render(); } };
+  document.getElementById("btn-resume").onclick = () => {
+    let fi = STEPS.findIndex(need); if (fi < 0) fi = 0;
+    // Back up to a DEAD start, and past any gate or plug-in screen (no reading to prove it was done).
+    while (fi > 0 && (STEPS[fi].mustBe !== "DEAD" || !STEPS[fi - 1].codes.length)) fi--;
+    i = fi; render();
+  };
+  document.getElementById("btn-note").onclick = () => {
+    const inp = document.getElementById("note-in"), txt = inp.value.trim(), msg = document.getElementById("note-msg");
+    if (!txt) return; const line = `NOTE [${STEPS[i].id}]: ${txt}`;
+    (navigator.clipboard ? navigator.clipboard.writeText(line) : Promise.reject()).then(()=>{ msg.textContent=`Copied: ${line}`; inp.value=""; }).catch(()=>{ msg.textContent=line; });
+  };
+  (async () => {
+    try {
+      const r = await fetch("./as_built.json", { cache: "no-store" }); if (!r.ok) return;
+      const doc = await r.json(); if (doc.pretend) return;
+      (doc.entries || []).forEach(e => {
+        if (!e || !e.code) return;
+        logged[e.code] = bad(e) ? "FAIL" : "PASS";
+        if (e.note) (notes[e.code] = notes[e.code] || []).push(String(e.note));
+      });
+      render();
+    } catch (_e) {}
+  })();
+  render();
+})();
+</script>
+</body>
+</html>
